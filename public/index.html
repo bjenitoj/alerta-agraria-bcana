@@ -25,6 +25,13 @@
       if (meta) meta.content = dark ? "#101812" : "#1b4332";
       const bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
       if (bar) bar.content = dark ? "black" : "default";
+      const preview = new URLSearchParams(location.search).get("tema");
+      if (preview === "a" || preview === "b" || preview === "c") {
+        document.documentElement.dataset.theme = "dark";
+        document.documentElement.classList.add("theme-dark", "theme-var-" + preview);
+        if (meta) meta.content = "#000000";
+        if (bar) bar.content = "black";
+      }
     } catch { /* el tema claro sigue */ }
   </script>
 </head>

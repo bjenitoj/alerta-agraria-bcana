@@ -1755,3 +1755,166 @@ html.theme-dark .alert-hint-text { background: #3a2e12; color: #f6e3ad; border-c
 html.theme-dark .tool-pop { background: #1c2b22; color: #f3f6f1; }
 html.theme-dark .tool-pop-close { color: #f3f6f1; }
 html.theme-dark .read-tools .clear-read[disabled] { background: #2a332e; color: #c9d6cc; }
+
+/* Propuestas de oscuro. Solo con ?tema=a|b|c. El claro y el oscuro publicado no cambian. */
+html.theme-var-a.theme-dark,
+html.theme-var-b.theme-dark,
+html.theme-var-c.theme-dark { background: var(--bg); }
+html.theme-var-a.theme-dark body,
+html.theme-var-b.theme-dark body,
+html.theme-var-c.theme-dark body { background: var(--bg); }
+html.theme-var-a.theme-dark .card.read::before,
+html.theme-var-b.theme-dark .card.read::before,
+html.theme-var-c.theme-dark .card.read::before {
+  content: "Leída/Marcada";
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--label-bg);
+  color: var(--label-ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* variante-a Verde nítido: fondo neutro, verde solo en acciones, tarjeta azul grisácea. */
+html.theme-var-a.theme-dark:root:root {
+  --bg: #0e1012; --bg-2: #121416; --card: #2c3644; --line: #465266;
+  --ink: #f4f7fb; --muted: #c5ceda; --green: #3ee08a; --green-2: #5ef0a4;
+  --btn: #0c7a42; --btn-ink: #ffffff; --link: #5ef0a4; --dock: #121416;
+  --chip: #232a34; --read-bg: #14171c; --read-ink: #c5c8ce; --read-block: #1c2026;
+  --read-btn: #3a4048; --read-btn-ink: #e6e8eb; --label-bg: #3a4048; --label-ink: #e8eaed;
+  --stripe: #8b93a0;
+}
+html.theme-var-a.theme-dark .top { background: #141618; border-bottom-color: #2c3136; }
+html.theme-var-a.theme-dark .dock { background: #121416; border-top-color: #2c3136; }
+html.theme-var-a.theme-dark .brand .brand-name strong { color: var(--ink); }
+html.theme-var-a.theme-dark .card,
+html.theme-var-a.theme-dark .digest,
+html.theme-var-a.theme-dark .strip-card,
+html.theme-var-a.theme-dark .prio-row,
+html.theme-var-a.theme-dark .stat { background: var(--card); border: 1px solid var(--line); }
+html.theme-var-a.theme-dark .tab,
+html.theme-var-a.theme-dark .chip { background: var(--chip); color: var(--ink); }
+html.theme-var-a.theme-dark .tab.active,
+html.theme-var-a.theme-dark .chip.on,
+html.theme-var-a.theme-dark .dock button.on,
+html.theme-var-a.theme-dark .seg button.on { background: var(--btn); color: var(--btn-ink); }
+
+/* variante-b Alto contraste: negro, texto blanco, acciones lima y borde claro. */
+html.theme-var-b.theme-dark:root:root {
+  --bg: #000000; --bg-2: #000000; --card: #101010; --line: #d0d0d0;
+  --ink: #ffffff; --muted: #d6d6d6; --green: #c6f54a; --green-2: #d4ff73;
+  --btn: #c6f54a; --btn-ink: #102000; --link: #c6f54a; --dock: #000000;
+  --chip: #1a1a1a; --read-bg: #3a3a3a; --read-ink: #d0d0d0; --read-block: #303030;
+  --read-btn: #555555; --read-btn-ink: #f2f2f2; --label-bg: #555555; --label-ink: #f2f2f2;
+  --stripe: #d0d0d0;
+}
+html.theme-var-b.theme-dark .top { background: #000000; border-bottom: 1px solid #d0d0d0; }
+html.theme-var-b.theme-dark .dock { background: #000000; border-top: 1px solid #d0d0d0; }
+html.theme-var-b.theme-dark .brand .brand-name strong { color: var(--ink); }
+html.theme-var-b.theme-dark .card,
+html.theme-var-b.theme-dark .digest,
+html.theme-var-b.theme-dark .strip-card,
+html.theme-var-b.theme-dark .prio-row,
+html.theme-var-b.theme-dark .stat { background: var(--card); border: 2px solid var(--line); }
+html.theme-var-b.theme-dark .tab,
+html.theme-var-b.theme-dark .chip { background: var(--chip); color: var(--ink); border: 1px solid #d0d0d0; }
+html.theme-var-b.theme-dark .tab.active,
+html.theme-var-b.theme-dark .chip.on,
+html.theme-var-b.theme-dark .dock button.on,
+html.theme-var-b.theme-dark .seg button.on { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+
+/* variante-c Suave cálido: carbón y verdes salvia de distinta luminosidad. */
+html.theme-var-c.theme-dark:root:root {
+  --bg: #2a2926; --bg-2: #242321; --card: #3c403b; --line: #5c6358;
+  --ink: #f6f3ee; --muted: #d9d3cb; --green: #d5e4cc; --green-2: #b7c9ae;
+  --btn: #4f6b48; --btn-ink: #f7f4ef; --link: #e7f0e2; --dock: #242321;
+  --chip: #34322e; --read-bg: #242220; --read-ink: #d9d3cb; --read-block: #2e2c28;
+  --read-btn: #5c564e; --read-btn-ink: #f3efe8; --label-bg: #5c564e; --label-ink: #f6f1ea;
+  --stripe: #c4b8a8;
+}
+html.theme-var-c.theme-dark .top { background: #242321; border-bottom-color: #5c574e; }
+html.theme-var-c.theme-dark .dock { background: #242321; border-top-color: #5c574e; }
+html.theme-var-c.theme-dark .brand .brand-name strong { color: var(--green-2); }
+html.theme-var-c.theme-dark .card,
+html.theme-var-c.theme-dark .digest,
+html.theme-var-c.theme-dark .strip-card,
+html.theme-var-c.theme-dark .prio-row,
+html.theme-var-c.theme-dark .stat { background: var(--card); border: 1px solid var(--line); }
+html.theme-var-c.theme-dark .tab,
+html.theme-var-c.theme-dark .chip { background: var(--chip); color: var(--ink); }
+html.theme-var-c.theme-dark .tab.active,
+html.theme-var-c.theme-dark .chip.on,
+html.theme-var-c.theme-dark .dock button.on,
+html.theme-var-c.theme-dark .seg button.on { background: var(--btn); color: var(--btn-ink); }
+
+html.theme-var-a.theme-dark .card.read,
+html.theme-var-b.theme-dark .card.read,
+html.theme-var-c.theme-dark .card.read,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read {
+  background: var(--read-bg);
+  border: 1px solid var(--read-btn);
+  border-left: 8px solid var(--stripe);
+  color: var(--read-ink);
+  box-shadow: none;
+}
+html.theme-var-a.theme-dark .card.read .block,
+html.theme-var-b.theme-dark .card.read .block,
+html.theme-var-c.theme-dark .card.read .block,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .block,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .block,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .block,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .block.money,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .block.money,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .block.money,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .block.source,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .block.source,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .block.source {
+  background: var(--read-block);
+  border-color: var(--read-btn);
+  border-left-color: var(--read-btn);
+}
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read h3,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read h3,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read h3,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read h4,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read h4,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read h4,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read p,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read p,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read p,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read a:not(.official),
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read a:not(.official),
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read a:not(.official) {
+  color: var(--read-ink);
+}
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .badge,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .badge,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .badge,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .type,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .type,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .type,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .days,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .days,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .days,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .official,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .official,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .official,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .act,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .act,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .act,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .act.fav.on,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .act.fav.on,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .act.fav.on,
+html.theme-var-a.theme-dark body:not(.marked-b) .card.read .mark-unread,
+html.theme-var-b.theme-dark body:not(.marked-b) .card.read .mark-unread,
+html.theme-var-c.theme-dark body:not(.marked-b) .card.read .mark-unread {
+  background: var(--read-btn);
+  color: var(--read-btn-ink);
+  border-color: var(--read-btn);
+}
