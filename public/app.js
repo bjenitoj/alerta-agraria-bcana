@@ -3367,28 +3367,7 @@ function systemDark() {
   catch { return false; }
 }
 
-function previewVariant() {
-  try {
-    const value = new URLSearchParams(location.search).get("tema");
-    return value === "a" || value === "b" || value === "c" ? value : "";
-  } catch {
-    return "";
-  }
-}
-
 function paintTheme(theme, options = {}) {
-  const preview = previewVariant();
-  if (preview) {
-    const root = document.documentElement;
-    root.dataset.theme = "dark";
-    root.classList.add("theme-dark", `theme-var-${preview}`);
-    for (const id of ["a", "b", "c"]) if (id !== preview) root.classList.remove(`theme-var-${id}`);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = "#000000";
-    const bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-    if (bar) bar.content = "black";
-    return;
-  }
   if (theme !== "light" && theme !== "dark" && theme !== "auto") theme = "light";
   const root = document.documentElement;
   if (theme === "auto") delete root.dataset.theme;
@@ -3397,7 +3376,7 @@ function paintTheme(theme, options = {}) {
   root.classList.toggle("theme-dark", dark);
   try { localStorage.setItem("alerta_theme", theme); } catch { /* el tema queda en esta visita */ }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? "#101812" : "#1b4332";
+  if (meta) meta.content = dark ? "#0e1012" : "#1b4332";
   const bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   if (bar) bar.content = dark ? "black" : "default";
   paintThemeChoice(theme);
