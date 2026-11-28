@@ -3376,7 +3376,7 @@ function paintTheme(theme, options = {}) {
   root.classList.toggle("theme-dark", dark);
   try { localStorage.setItem("alerta_theme", theme); } catch { /* el tema queda en esta visita */ }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? "#101812" : "#1b4332";
+  if (meta) meta.content = dark ? "#0e1012" : "#1b4332";
   const bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   if (bar) bar.content = dark ? "black" : "default";
   paintThemeChoice(theme);

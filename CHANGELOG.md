@@ -1,5 +1,12 @@
 # Cambios
 
+## v7.5.4 · 28/11/2026 · Oscuro Verde nítido
+
+- El modo oscuro usa la variante elegida: fondo casi negro y neutro, verde solo en botones y enlaces, y tarjetas en gris azulado. El claro sigue igual y sigue siendo el de por defecto.
+- La tarjeta marcada es gris entera, botones incluidos, y más clara que la normal: borde gris, texto atenuado y la etiqueta «Leída/Marcada». Con `?marcada=color` se puede ver la alternativa en ámbar.
+- En el iPhone y el iPad, el color del marco en oscuro es el mismo fondo (`#0e1012`).
+- Caché `?v=86`.
+
 ## v7.5.3 · 28/11/2026 · Compartir en Favoritas y revisar borradas
 
 - En Favoritas, cada ficha tiene el mismo botón Compartir que en Resumen y Ayudas, junto a Favorita. En el móvil y en el iPad abre el menú del sistema; si no lo hay, WhatsApp con el título y el enlace oficial. En Favoritas no aparece la papelera de las otras pestañas.

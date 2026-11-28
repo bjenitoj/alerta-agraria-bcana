@@ -36,8 +36,8 @@ test("v7.5.3 el oscuro tiene contraste de texto y el QR sigue en blanco", () => 
     [variable("--link"), variable("--card"), "enlace"],
     [variable("--btn-ink"), variable("--btn"), "botón"],
     ["#f6e3ad", "#3a2e12", "cartel En revisión"],
-    ["#e8e8e8", "#2a332e", "tarjeta marcada"],
-    ["#e4e4e4", "#2a332e", "botones de la marcada"],
+    ["#e8eaed", "#3a3d42", "tarjeta marcada"],
+    ["#ffffff", "#4a4e56", "botones de la marcada"],
     ["#111111", "#ffffff", "QR"],
   ];
   for (const [ink, bg, label] of pairs) {
@@ -45,14 +45,14 @@ test("v7.5.3 el oscuro tiene contraste de texto y el QR sigue en blanco", () => 
   }
   assert.match(dark, /html\.theme-dark \.sync-qr,\s*html\.theme-dark \.sync-qr svg \{ background: #fff; color: #111; \}/);
   assert.match(dark, /html\.theme-dark \.review-banner \{[^}]*background: #3a2e12;/);
-  assert.match(dark, /html\.theme-dark \.card\.read[\s\S]*background: #2a332e;/);
+  assert.match(dark, /html\.theme-dark \.card\.read[\s\S]*background: var\(--read-bg\)/);
 });
 
 test("v7.5.3 el tema se aplica al momento, se guarda y viaja con la vista", () => {
   const theme = appJs.slice(appJs.indexOf("function paintTheme"), appJs.indexOf("async function archiveById"));
   assert.match(theme, /classList\.toggle\("theme-dark", dark\)/);
   assert.match(theme, /localStorage\.setItem\("alerta_theme", theme\)/);
-  assert.match(theme, /meta\.content = dark \? "#101812" : "#1b4332"/);
+  assert.match(theme, /meta\.content = dark \? "#0e1012" : "#1b4332"/);
   assert.match(theme, /bar\.content = dark \? "black" : "default"/);
   assert.match(theme, /if \(!options\.silent\) touchView\(\)/);
   assert.match(appJs, /theme: savedTheme\(\)/);

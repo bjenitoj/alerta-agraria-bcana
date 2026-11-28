@@ -13,7 +13,7 @@
   <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/styles.css?v=85" />
+  <link rel="stylesheet" href="/styles.css?v=86" />
   <script>
     try {
       const saved = localStorage.getItem("alerta_theme");
@@ -22,9 +22,12 @@
       const dark = choice === "dark" || (choice === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
       if (dark) document.documentElement.classList.add("theme-dark");
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = dark ? "#101812" : "#1b4332";
+      if (meta) meta.content = dark ? "#0e1012" : "#1b4332";
       const bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
       if (bar) bar.content = dark ? "black" : "default";
+      if (new URLSearchParams(location.search).get("marcada") === "color") {
+        document.documentElement.classList.add("marcada-color");
+      }
     } catch { /* el tema claro sigue */ }
   </script>
 </head>
@@ -259,6 +262,6 @@
       </div>
     </form>
   </div>
-  <script type="module" src="/app.js?v=85"></script>
+  <script type="module" src="/app.js?v=86"></script>
 </body>
 </html>
