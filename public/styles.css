@@ -1638,7 +1638,7 @@ html.theme-dark:root:root {
   color-scheme: dark;
   --bg: #0e1012;
   --bg-2: #121416;
-  --card: #2c3644;
+  --card: #1e2530;
   --line: #465266;
   --ink: #f4f7fb;
   --muted: #c5ceda;
@@ -1655,14 +1655,14 @@ html.theme-dark:root:root {
   --quiet: #d5cbbd;
   --dock: #121416;
   --chip: #232a34;
-  --read-bg: #14171c;
-  --read-ink: #c5c8ce;
-  --read-block: #1c2026;
-  --read-btn: #3a4048;
-  --read-btn-ink: #e6e8eb;
-  --label-bg: #3a4048;
-  --label-ink: #e8eaed;
-  --stripe: #8b93a0;
+  --read-bg: #3a3d42;
+  --read-ink: #e8eaed;
+  --read-block: #3a3d42;
+  --read-btn: #4a4e56;
+  --read-btn-ink: #ffffff;
+  --label-bg: #d8dbe0;
+  --label-ink: #1c1e22;
+  --stripe: #c5c8ce;
   --shadow: 0 2px 4px rgba(0, 0, 0, .35), 0 10px 26px rgba(0, 0, 0, .45);
 }
 html.theme-dark body { background: var(--bg); }
@@ -1716,14 +1716,14 @@ html.theme-dark .card.read::before {
   letter-spacing: .04em;
   text-transform: uppercase;
 }
+html.theme-dark .card.read > * { opacity: 0.75; }
 html.theme-dark .card.read,
 html.theme-dark .np-news-item.read,
 html.theme-dark body.marked-a .card.read,
 html.theme-dark body.marked-a .np-news-item.read,
 html.theme-dark body:not(.marked-b) .card.read {
   background: var(--read-bg);
-  border: 1px solid var(--read-btn);
-  border-left: 8px solid var(--stripe);
+  border: 2px solid var(--stripe);
   color: var(--read-ink);
   box-shadow: none;
 }
@@ -1763,3 +1763,21 @@ html.theme-dark .alert-hint-text { background: #3a2e12; color: #f6e3ad; border-c
 html.theme-dark .tool-pop { background: var(--card); color: var(--ink); }
 html.theme-dark .tool-pop-close { color: var(--ink); }
 html.theme-dark .read-tools .clear-read[disabled] { background: #232a34; color: #c5ceda; }
+
+/* ?marcada=color. Por defecto (?marcada=gris o sin parámetro) queda el gris muy marcado. */
+html.theme-dark.marcada-color:root:root {
+  --read-bg: #4a3c2a;
+  --read-ink: #fff8ee;
+  --read-block: #4a3c2a;
+  --read-btn: #6b5438;
+  --read-btn-ink: #fff8ee;
+  --label-bg: #e2b06a;
+  --label-ink: #2a1c0c;
+  --stripe: #e2b06a;
+}
+html.theme-dark.marcada-color .card.read > * { opacity: 1; }
+html.theme-dark.marcada-color .card.read,
+html.theme-dark.marcada-color body:not(.marked-b) .card.read {
+  border: 2px solid var(--stripe);
+  border-left: 6px solid var(--stripe);
+}

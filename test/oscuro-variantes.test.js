@@ -20,6 +20,12 @@ function contrast(a, b) {
   const lo = Math.min(lum(a), lum(b));
   return (hi + 0.05) / (lo + 0.05);
 }
+function mix(fg, bg, alpha) {
+  const left = parseInt(fg.slice(1), 16);
+  const right = parseInt(bg.slice(1), 16);
+  const channel = (shift) => Math.round(((left >> shift) & 255) * alpha + ((right >> shift) & 255) * (1 - alpha));
+  return `#${[16, 8, 0].map((shift) => channel(shift).toString(16).padStart(2, "0")).join("")}`;
+}
 function pick(name) {
   const found = dark.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
   assert.ok(found, name);
@@ -46,7 +52,27 @@ test("v7.5.4 el oscuro Verde nítido supera 4.5:1 y la marcada se distingue", ()
   assert.notEqual(pick("--read-bg"), pick("--card"));
   assert.equal(pick("--bg"), "#0e1012");
   assert.match(css, /content: "Leída\/Marcada"/);
-  assert.match(css, /border-left: 8px solid var\(--stripe\)/);
+  assert.match(css, /border: 2px solid var\(--stripe\)/);
+  assert.match(css, /\.card\.read > \* \{ opacity: 0\.75; \}/);
+  const faded = mix(pick("--read-ink"), pick("--read-bg"), 0.75);
+  assert.ok(contrast(faded, pick("--read-bg")) >= 4.5, "texto atenuado");
+  const color = css.slice(css.indexOf("html.theme-dark.marcada-color:root:root"));
+  const colorOf = (name) => {
+    const found = color.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
+    assert.ok(found, name);
+    return found[1];
+  };
+  for (const [ink, bg, label] of [
+    ["--read-ink", "--read-bg", "color texto"],
+    ["--read-btn-ink", "--read-btn", "color botón"],
+    ["--label-ink", "--label-bg", "color etiqueta"],
+  ]) {
+    const ratio = contrast(colorOf(ink), colorOf(bg));
+    assert.ok(ratio >= 4.5, `${label}: ${ratio.toFixed(2)}`);
+  }
+  assert.notEqual(colorOf("--read-bg"), pick("--card"));
+  assert.match(css, /border-left: 6px solid var\(--stripe\)/);
+  assert.match(html, /get\("marcada"\) === "color"/);
   assert.doesNotMatch(css, /theme-var-|variante-b|variante-c/);
   assert.doesNotMatch(appJs, /previewVariant|theme-var-/);
   assert.doesNotMatch(html, /URLSearchParams\(location\.search\)\.get\("tema"\)/);

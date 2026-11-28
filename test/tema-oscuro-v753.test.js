@@ -36,8 +36,8 @@ test("v7.5.3 el oscuro tiene contraste de texto y el QR sigue en blanco", () => 
     [variable("--link"), variable("--card"), "enlace"],
     [variable("--btn-ink"), variable("--btn"), "botón"],
     ["#f6e3ad", "#3a2e12", "cartel En revisión"],
-    ["#c5c8ce", "#14171c", "tarjeta marcada"],
-    ["#e6e8eb", "#3a4048", "botones de la marcada"],
+    ["#e8eaed", "#3a3d42", "tarjeta marcada"],
+    ["#ffffff", "#4a4e56", "botones de la marcada"],
     ["#111111", "#ffffff", "QR"],
   ];
   for (const [ink, bg, label] of pairs) {

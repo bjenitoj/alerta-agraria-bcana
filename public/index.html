@@ -25,6 +25,9 @@
       if (meta) meta.content = dark ? "#0e1012" : "#1b4332";
       const bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
       if (bar) bar.content = dark ? "black" : "default";
+      if (new URLSearchParams(location.search).get("marcada") === "color") {
+        document.documentElement.classList.add("marcada-color");
+      }
     } catch { /* el tema claro sigue */ }
   </script>
 </head>

@@ -3,7 +3,7 @@
 ## v7.5.4 · 28/11/2026 · Oscuro Verde nítido
 
 - El modo oscuro usa la variante elegida: fondo casi negro y neutro, verde solo en botones y enlaces, y tarjetas en gris azulado. El claro sigue igual y sigue siendo el de por defecto.
-- La tarjeta marcada es gris entera, botones incluidos. Se distingue de la normal por un fondo más oscuro, el texto atenuado, una franja lateral y la etiqueta «Leída/Marcada».
+- La tarjeta marcada es gris entera, botones incluidos, y más clara que la normal: borde gris, texto atenuado y la etiqueta «Leída/Marcada». Con `?marcada=color` se puede ver la alternativa en ámbar.
 - En el iPhone y el iPad, el color del marco en oscuro es el mismo fondo (`#0e1012`).
 - Caché `?v=86`.
 
