@@ -37,7 +37,7 @@ test("v6.3 móvil: sin estrella de cabecera y sin Inicio en la barra; el logo ab
   assert.doesNotMatch(appJs, /\["inicio", "Inicio"\]/);
 });
 
-test("v6.3 caché v=86", () => {
-  assert.match(html, /styles\.css\?v=86/);
-  assert.match(html, /app\.js\?v=86/);
+test("v6.3 caché v=87", () => {
+  assert.match(html, /styles\.css\?v=87/);
+  assert.match(html, /app\.js\?v=87/);
 });

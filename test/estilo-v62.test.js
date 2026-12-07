@@ -14,8 +14,8 @@ test("v6.2 estilo «Con color» es el diseño por defecto, sin interruptor ?esti
   assert.match(css, /\.tab\.active, \.chip\.on[^{]*\{[^}]*linear-gradient\(135deg, #12704a, #1f9a62\)/);
   assert.match(css, /\.top \{ position: sticky; top: var\(--rb-h, 0px\)/);
   assert.match(appJs, /function measureReviewBanner/);
-  assert.match(html, /styles\.css\?v=86/);
-  assert.match(html, /app\.js\?v=86/);
+  assert.match(html, /styles\.css\?v=87/);
+  assert.match(html, /app\.js\?v=87/);
 });
 
 test("v7.5.3 el claro es el de por defecto y el oscuro cambia los colores", () => {
