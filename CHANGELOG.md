@@ -1,5 +1,12 @@
 # Cambios
 
+## v7.5.5 · 07/12/2026 · Resumen de hoy y estado que no se pierde
+
+- El Resumen del día ya no tiene selector de días: solo enseña el día de hoy (hora de Madrid). Si todavía no se ha calculado, dice «Resumen no disponible todavía».
+- El resumen, lo ya visto y el archivo se guardan en la misma base de la sincronización. Al arrancar se cargan de ahí. Si no hay base, siguen en `store.json`.
+- Si la última consulta tiene menos de 3 horas, no se repite al arrancar. Mientras se consulta, se enseña lo último guardado. La página no se redibuja si no ha cambiado nada.
+- Caché `?v=87`.
+
 ## v7.5.4 · 28/11/2026 · Oscuro Verde nítido
 
 - El modo oscuro usa la variante elegida: fondo casi negro y neutro, verde solo en botones y enlaces, y tarjetas en gris azulado. El claro sigue igual y sigue siendo el de por defecto.

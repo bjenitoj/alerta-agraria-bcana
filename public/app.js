@@ -75,7 +75,7 @@ let state = {
   lastCollectAt: null,
   collecting: false,
 };
-let digestDate = "";
+let loadedStamp = "";
 
 function isAdmin() {
   return document.body.classList.contains("admin");
@@ -1165,7 +1165,7 @@ function deletableReadCount() {
 function currentSectionItems() {
   if (active === "ayudas") return ayudasView().items;
   if (active === "nueva-pac") return visibleNuevaPacNews();
-  if (active === "resumen") return digestData(digestDate || undefined)?.visible || [];
+  if (active === "resumen") return digestData()?.visible || [];
   if (active === "varios" && variosPane === "normativa") {
     return byPublication(baseItems().filter((item) => inTab(item, "normativa")));
   }
@@ -1485,37 +1485,27 @@ function inTab(item, tab) {
 }
 
 /** Piezas del resumen de un día, SOLO de los tipos elegidos. Sin resumen guardado devuelve null. */
-function digestData(date) {
-  const digests = [...(state.digests || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  // v6.2: un día del desplegable sin resumen guardado (p. ej. el anterior al primero) es un resumen vacío, sin inventar nada.
-  const current = digests.find((entry) => entry.date === date) || (date && digests.length ? { date, items: [], missing: true } : digests[0]);
-  if (!current) return null;
+function digestData() {
+  const today = madridDay(new Date());
+  const digests = [...(state.digests || [])];
+  const saved = digests.find((entry) => entry.date === today);
+  if (!saved) {
+    return { digests, current: { date: today, items: [], pending: true }, aids: [], aidIds: new Set(), sorted: [], groups: [], visible: [] };
+  }
   const shown = (item) => hasSourceUrl(item) && inPlace(item) && !isClearedItem(item) && !isFavorite(item) && inSector(item) && shownByStatus(item);
-  const aids = (current.items || []).filter(hasSourceUrl);
+  const aids = (saved.items || []).filter(hasSourceUrl);
   const aidIds = new Set(aids.map((item) => item.id));
   const others = unseen(state.items || [], "alerta_ocultas")
-    .filter((item) => !aidIds.has(item.id) && hasSourceUrl(item) && madridDay(item.publishedAt) === current.date);
-  const sorted = [...aids, ...others].filter(shown).sort((a, b) => compareItems(a, b, prefs, current.date));
+    .filter((item) => !aidIds.has(item.id) && hasSourceUrl(item) && madridDay(item.publishedAt) === today);
+  const sorted = [...aids, ...others].filter(shown).sort((a, b) => compareItems(a, b, prefs, today));
   const groups = digestSelection(sorted, prefs).filter((group) => group.items.length);
-  return { digests, current, aids, aidIds, sorted, groups, visible: groups.flatMap((group) => group.items) };
-}
-
-/** v6.2: días del desplegable: los resúmenes guardados y, siempre, hoy y el día anterior (más recientes primero). */
-function prevDay(key) {
-  const d = new Date(`${key}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
-}
-function digestDays(digests, today = madridDay(new Date())) {
-  const days = new Set(digests.map((entry) => entry.date).filter(Boolean));
-  if (today) { days.add(today); days.add(prevDay(today)); }
-  return [...days].sort((a, b) => b.localeCompare(a));
+  return { digests, current: saved, aids, aidIds, sorted, groups, visible: groups.flatMap((group) => group.items) };
 }
 
 /** Número para el botón «Resumen» de la cabecera: lo que trae el último resumen en los tipos elegidos. */
 function digestBadgeCount() {
-  const data = digestData(null);
-  return data ? data.visible.length : 0;
+  const data = digestData();
+  return data && !data.current?.pending ? data.visible.length : 0;
 }
 
 function paintDigestBtn() {
@@ -1551,24 +1541,19 @@ function paintFavBtn() {
   }
 }
 function digestCard(compact) {
-  const digests = [...(state.digests || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  if (!digestDate && digests[0]) digestDate = digests[0].date;
-  const data = digestData(digestDate);
+  const data = digestData();
   const current = data?.current;
-  if (!current) {
-    return `<aside class="digest"><div class="digest-head"><span class="mark">${GLYPH.plazo}</span><div><p class="eyebrow">Novedades oficiales</p><h2>Resumen del día</h2></div></div>${closingSoonSection("")}<p class="empty">Todavía no hay resumen. Se genera solo al terminar la consulta del día.</p></aside>`;
+  const head = `<div class="digest-head"><span class="mark">${GLYPH.plazo}</span><div><p class="eyebrow">Novedades oficiales</p><h2>Resumen del día</h2></div></div>`;
+  if (!current || current.pending) {
+    return `<aside class="digest">${head}<p class="empty">Resumen no disponible todavía</p></aside>`;
   }
-  const options = digestDays(digests)
-    .map((day) => `<option value="${escapeHtml(day)}" ${day === current.date ? "selected" : ""}>${escapeHtml(fmtDay(day))}</option>`)
-    .join("");
   // Ayudas nuevas del resumen (las guarda el servidor) + el resto de piezas oficiales publicadas ese día.
-  // El resumen enseña SOLO los tipos de información elegidos en «Mis preferencias», en su orden.
-  const { aids, aidIds, sorted, groups, visible } = data;
+  // El resumen enseña SOLO los tipos de información elegidos en «Mis preferencias», en su orden, y solo el día de hoy.
+  const { aids, groups, visible } = data;
   const chosen = prefsSummary(prefs).info;
   const wantsAids = prefs.info.includes("ayudas");
   const wantsDeadlines = wantsAids || prefs.info.includes("pac");
-  // v6.2: si no hay nada que enseñar, una sola línea corta (sin explicar filtros).
-  const emptyText = visible.length ? "" : (current.missing || !(current.items || []).length ? "Ese día no hubo novedades." : "No hay novedades que mostrar.");
+  const emptyText = visible.length ? "" : (!(current.items || []).length ? "Ese día no hubo novedades." : "No hay novedades que mostrar.");
   const emptyNote = emptyText ? `<p class="empty">${escapeHtml(emptyText)}</p>` : "";
   const notice = wantsAids && current.notice && aids.length ? `<p class="hint">${escapeHtml(current.notice)}</p>` : "";
   const label = (id) => INFO_TYPES.find((type) => type.id === id)?.label || id;
@@ -1590,9 +1575,6 @@ function digestCard(compact) {
           <h2>Resumen del día</h2>
         </div>
       </div>
-      <label class="history">Día
-        <select id="digestDate">${options}</select>
-      </label>
       <p class="hint digest-showing">Mostrando: ${escapeHtml(chosen.join(", "))} · <button type="button" class="hint-link" data-open-prefs="1">Cambiar en Mis preferencias</button></p>
       ${compact ? "" : readTools()}
       ${notice}
@@ -3138,6 +3120,11 @@ function measureReviewBanner() {
 addEventListener("resize", measureReviewBanner);
 measureReviewBanner();
 
+function stateStamp(data) {
+  const digests = (data?.digests || []).map((entry) => `${entry.date}:${(entry.items || []).length}`).join(",");
+  return `${data?.lastCollectAt || ""}|${data?.collecting ? 1 : 0}|${(data?.items || []).length}|${digests}`;
+}
+
 async function load(options = {}) {
   if (loading) return;
   loading = true;
@@ -3146,12 +3133,16 @@ async function load(options = {}) {
     if (isAdmin()) await pushSuppressed();
     const res = await api("/api/state");
     if (!res.ok) throw new Error("No se pudo leer el panel");
-    state = await res.json();
+    const next = await res.json();
+    const stamp = stateStamp(next);
+    const same = Boolean(loadedStamp) && stamp === loadedStamp;
+    loadedStamp = stamp;
+    state = next;
     state.items = applyVisitorRead(state.items);
     if (!isAdmin()) for (const entry of state.digests || []) entry.items = applyVisitorRead(entry.items);
     if (typeof state.reviewMode === "boolean") syncReviewBanner(state.reviewMode);
     if (isAdmin()) absorbHidden(state.hidden);
-    render();
+    if (!same) render();
     if (options.keepScroll) window.scrollTo(0, y);
   } finally {
     loading = false;
@@ -3464,12 +3455,6 @@ appEl.addEventListener("change", (event) => {
   render();
 });
 
-appEl.addEventListener("change", (event) => {
-  if (event.target.id !== "digestDate") return;
-  digestDate = event.target.value;
-  render();
-});
-
 async function deleteArchivedById(id) {
   if (!isAdmin()) return;
   const item = (state.archive || []).find((it) => it.id === id);
@@ -3759,6 +3744,13 @@ function freshCollect(iso) {
   return Number.isFinite(when) && Date.now() - when < 120000;
 }
 
+function watchCollect() {
+  if (!state.collecting) return;
+  setTimeout(() => {
+    load().catch(() => {}).finally(() => watchCollect());
+  }, 30000);
+}
+
 async function boot() {
   const stored = loadPrefs();
   prefs = stored.prefs;
@@ -3767,11 +3759,8 @@ async function boot() {
   if (isAdmin()) showAccess();
   // El asistente solo sale la primera vez en este dispositivo. Después se cambia en «Mis preferencias».
   if (!stored.saved) openWizard({ firstRun: true });
-  if (state.collecting) {
-    setTimeout(() => boot().catch(() => {}), 4000);
-    return;
-  }
-  if (isAdmin() && !freshCollect(state.lastCollectAt)) await refresh();
+  watchCollect();
+  if (isAdmin() && !state.collecting && !freshCollect(state.lastCollectAt)) await refresh();
   await startSync();
 }
 

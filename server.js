@@ -24,6 +24,8 @@ import { mountSyncRoutes } from "./lib/sync-http.js";
 import { allowSyncRequest, openSyncStore } from "./lib/sync-store.js";
 import {
   getStore,
+  hydrateState,
+  startupCollectDue,
   upsertItems,
   setCollecting,
   markOpened,
@@ -613,7 +615,8 @@ app.post("/api/purge-read", requireAuth, (_req, res) => {
 
 const runtime = createApp();
 
-function start() {
+async function start() {
+  await hydrateState();
   cron.schedule(
     "0 7 * * *",
     () => {
@@ -642,7 +645,9 @@ function start() {
       }
       setInterval(runtime.shareWithPhone, 30000);
     }
-    runtime.runCollect("arranque").catch((err) => console.error(err));
+    const last = getStore().lastCollectAt;
+    if (startupCollectDue(last)) runtime.runCollect("arranque").catch((err) => console.error(err));
+    else console.log("[alerta] La última recogida es reciente; se sirve lo guardado.");
     getPrices().catch(() => {});
   });
 }
