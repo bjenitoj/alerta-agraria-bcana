@@ -37,6 +37,6 @@ test("v7.5.3 «Revisar borradas (N)» es un botón como «Recuperar todas» y de
   assert.match(appJs, /Revisar borradas \(\$\{rows\.length\}\)/);
   assert.match(appJs, /list\.hidden = !open/);
   assert.match(appJs, /aria-expanded", open \? "true" : "false"/);
-  assert.match(indexHtml, /app\.js\?v=87/);
-  assert.match(indexHtml, /styles\.css\?v=87/);
+  assert.match(indexHtml, /app\.js\?v=88/);
+  assert.match(indexHtml, /styles\.css\?v=88/);
 });

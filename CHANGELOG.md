@@ -1,5 +1,12 @@
 # Cambios
 
+## v7.5.6 · 09/12/2026 · La orden del cereal entra desde el BOCyL
+
+- El resumen del BOCyL se lee ya descodificado, así que las disposiciones del día vuelven a entrar. La orden AGR/1349/2026, de ayuda al cereal por el gasóleo, queda incluida.
+- El PDF del boletín y la ficha HTML de la misma disposición no se publican dos veces.
+- La búsqueda del BOCyL también mira cereal, gasóleo y subvenciones.
+- Caché `?v=88`.
+
 ## v7.5.5 · 07/12/2026 · Resumen de hoy y estado que no se pierde
 
 - El Resumen del día ya no tiene selector de días: solo enseña el día de hoy (hora de Madrid). Si todavía no se ha calculado, dice «Resumen no disponible todavía».

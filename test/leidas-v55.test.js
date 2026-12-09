@@ -152,7 +152,7 @@ test("v5.8 cabecera sin «Preferencias»: se llega desde Ajustes; /#preferencias
   assert.doesNotMatch(indexHtml, /Ir a Mis preferencias/);
 });
 
-test("caché v=87 (v6.6)", () => {
-  assert.match(indexHtml, /\/app\.js\?v=87/);
+test("caché v=88 (v6.6)", () => {
+  assert.match(indexHtml, /\/app\.js\?v=88/);
   assert.doesNotMatch(indexHtml, /\?v=32/);
 });
