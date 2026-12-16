@@ -27,8 +27,8 @@ const ids = (list) => list.map((item) => item.id);
 test("v5.3: cada sector tiene su segundo bloque en el paso 2", () => {
   assert.deepEqual(sectorScope("agricultura"), { agricultura: true, ganaderia: false, pesca: false });
   assert.deepEqual(sectorScope("ganaderia"), { agricultura: false, ganaderia: true, pesca: false });
-  assert.deepEqual(sectorScope("pesca"), { agricultura: false, ganaderia: false, pesca: true });
-  assert.deepEqual(sectorScope("todos"), { agricultura: true, ganaderia: true, pesca: true });
+  assert.deepEqual(sectorScope("pesca"), { agricultura: false, ganaderia: false, pesca: false });
+  assert.deepEqual(sectorScope("todos"), { agricultura: true, ganaderia: true, pesca: false });
   assert.deepEqual(ids(FARM_TYPES), ["extensiva", "intensiva", "mixta", "autoconsumo"]);
   assert.deepEqual(ids(FISHING), ["pesca-maritima", "marisqueo", "acuicultura", "pesca-continental"]);
   const blocks = appJs.slice(appJs.indexOf("const SECTOR_BLOCKS"), appJs.indexOf("const sectorName"));
@@ -44,13 +44,14 @@ test("v5.3: el paso 3 solo enseña lo del sector elegido; con Todos, todo agrupa
   const sectorsOf = (sector) => [...new Set(cropsForSector(sector).map((rule) => rule.sector))];
   assert.deepEqual(sectorsOf("agricultura"), ["agricultura"]);
   assert.deepEqual(sectorsOf("ganaderia"), ["ganaderia"]);
-  assert.deepEqual(sectorsOf("pesca"), ["pesca"]);
-  assert.equal(cropsForSector("todos").length, CROP_RULES.length);
+  assert.deepEqual(sectorsOf("pesca"), []);
+  assert.equal(cropsForSector("todos").length, CROP_RULES.filter((rule) => rule.sector !== "pesca").length);
   assert.ok(ids(cropsForSector("ganaderia")).includes("vacuno"));
   assert.ok(!ids(cropsForSector("ganaderia")).includes("cereal"));
-  assert.deepEqual(ids(cropsForSector("pesca")), ["peces", "moluscos", "crustaceos", "algas"]);
+  assert.deepEqual(ids(cropsForSector("pesca")), []);
+  assert.match(appJs, /rule\.sector === "pesca"/, "las especies de pesca se siguen pintando, apagadas");
   for (const title of ["¿Qué cultivas?", "¿Qué crías?", "¿Qué pescas o crías?"]) assert.ok(appJs.includes(title), title);
-  assert.match(appJs, /crop-group" data-sector=/, "con Todos, agrupado por sector");
+  assert.match(appJs, /class="crop-group\$\{locked \? " soon" : ""\}" data-sector=/, "con Todos, agrupado por sector");
 });
 
 test("v5.3: al cambiar de sector se quita lo que ya no aplica, pero la zona se queda", () => {
@@ -63,14 +64,15 @@ test("v5.3: al cambiar de sector se quita lo que ya no aplica, pero la zona se q
   assert.deepEqual(gan.crops, [], "los cultivos no se quedan escondidos");
   assert.deepEqual(gan.farm, ["extensiva"]);
   const pesca = normalizePrefs({ ...gan, sector: "pesca", crops: [...gan.crops, "vacuno", "moluscos"], fishing: ["marisqueo"] });
-  assert.deepEqual(pesca.place.province, ["37"]);
-  assert.deepEqual(pesca.crops, ["moluscos"]);
+  assert.equal(pesca.sector, "agricultura", "pesca guardada se ignora");
+  assert.deepEqual(pesca.place.province, ["37"], "la zona no se toca");
+  assert.deepEqual(pesca.crops, []);
   assert.deepEqual(pesca.farm, []);
-  assert.deepEqual(pesca.fishing, ["marisqueo"]);
+  assert.deepEqual(pesca.fishing, []);
   const todos = normalizePrefs({ sector: "todos", crops: ["cereal", "vacuno", "algas"], farm: ["mixta"], fishing: ["acuicultura"], water: ["secano"] });
-  assert.deepEqual(todos.crops, ["cereal", "vacuno", "algas"]);
+  assert.deepEqual(todos.crops, ["cereal", "vacuno"]);
   assert.deepEqual(todos.farm, ["mixta"]);
-  assert.deepEqual(todos.fishing, ["acuicultura"]);
+  assert.deepEqual(todos.fishing, []);
   assert.deepEqual(todos.water, ["secano"]);
   assert.match(appJs, /farm: \[\.\.\.prefs\.farm\], fishing: \[\.\.\.prefs\.fishing\]/);
 });
@@ -91,15 +93,17 @@ test("v5.3: migración segura de preferencias guardadas antes", () => {
   assert.deepEqual(v2.farm, []);
   assert.deepEqual(v2.fishing, []);
   assert.deepEqual(v2.info, ["pac"]);
-  // «Pesca marítima» y «Acuicultura» antes eran cultivos: pasan a «Actividad».
+  // Pesca apagada: la zona nacional se queda y no se activan actividades de pesca.
   const oldPesca = normalizePrefs({ version: 2, sector: "pesca", zone: "nacional", crops: ["pesca-maritima", "acuicultura"] });
-  assert.deepEqual(oldPesca.fishing, ["pesca-maritima", "acuicultura"]);
+  assert.equal(oldPesca.sector, "agricultura");
+  assert.equal(oldPesca.zone, "nacional");
+  assert.deepEqual(oldPesca.fishing, []);
   assert.deepEqual(oldPesca.crops, []);
   assert.deepEqual(normalizePrefs({ farm: ["inventado"], fishing: "x" }).farm, []);
   assert.deepEqual(DEFAULT_PREFS.farm, []);
   assert.deepEqual(DEFAULT_PREFS.fishing, []);
-  assert.match(indexHtml, /app\.js\?v=88/);
-  assert.match(indexHtml, /styles\.css\?v=88/);
+  assert.match(indexHtml, /app\.js\?v=90/);
+  assert.match(indexHtml, /styles\.css\?v=90/);
 });
 
 test("v5.3: tipo de explotación y actividad solo cuentan si la palabra sale tal cual en el texto oficial", () => {
@@ -114,7 +118,7 @@ test("v5.3: tipo de explotación y actividad solo cuentan si la palabra sale tal
   assert.equal(activityHits(autoSolar, { sector: "ganaderia", farm: ["autoconsumo"] }), 0, "autoconsumo eléctrico no cuenta");
   assert.equal(activityHits({ title: "Explotaciones de autoconsumo de porcino" }, { sector: "ganaderia", farm: ["autoconsumo"] }), 1);
   const mar = { title: "Ayudas al marisqueo a pie" };
-  assert.equal(activityHits(mar, { sector: "pesca", fishing: ["marisqueo"] }), 1);
+  assert.equal(activityHits(mar, { sector: "pesca", fishing: ["marisqueo"] }), 0, "pesca apagada no cuenta");
   assert.equal(activityHits(mar, { sector: "agricultura", fishing: ["marisqueo"] }), 0, "fuera de su sector no cuenta");
   const why = whyForYou({ title: "Ayudas a la ganadería extensiva", sectors: ["ganaderia"] }, prefs);
   assert.ok(why.mentions.includes("extensiva"));

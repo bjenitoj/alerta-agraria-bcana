@@ -7,14 +7,17 @@ import {
   SECTORS,
   WATERS,
   ZONES,
+  CROP_RULES,
   compareItems,
   cropsForSector,
   daysUntil,
   digestSelection,
   forYou,
+  isPescaItem,
   itemInfoTypes,
   madridTodayKey,
   normalizePrefs,
+  PESCA_ENABLED,
   prefsSummary,
   sectorScope,
 } from "/mod/preferences.js";
@@ -407,38 +410,59 @@ const CROPS_TITLE = {
 const PLACE_TITLE = { pesca: "¿Dónde trabajas?" };
 
 /** Bloques que dependen del sector. Con «Todos», cada uno bajo su sector y más compactos. */
+function pescaLocked(group, item) {
+  if (PESCA_ENABLED) return false;
+  if (group === "sector" && item?.id === "pesca") return true;
+  if (group === "fishing") return true;
+  if (group === "crops" && item?.sector === "pesca") return true;
+  return false;
+}
+
 function sectorBlocksHtml(current) {
   const scope = sectorScope(current.sector);
   const many = current.sector === "todos";
-  return SECTOR_BLOCKS.filter((block) => scope[block.sector])
+  return SECTOR_BLOCKS.filter((block) => scope[block.sector] || (!PESCA_ENABLED && block.sector === "pesca" && many))
     .map((block) => {
-      const hint = !many && block.group !== "water" ? ' <span class="hint">Puedes marcar varios</span>' : "";
+      const locked = pescaLocked(block.group, { id: block.sector, sector: block.sector });
+      const hint = !many && block.group !== "water" && !locked ? ' <span class="hint">Puedes marcar varios</span>' : "";
+      const soon = locked ? ` <span class="soon-tag">Próximamente</span>` : "";
       // Con «Todos», una sola línea pequeña: icono del sector y «Agricultura · Tierra».
-      const head = many ? sectorHead(block.sector, block.title) : `<p>${block.title}${hint}</p>`;
-      return `<div class="choice-block" data-block="${block.group}">${head}<div class="tiles${many ? " tiles-compact" : ""}">${choiceButtons(block.list, current[block.group], block.group)}</div></div>`;
+      const head = many ? sectorHead(block.sector, block.title) + soon : `<p>${block.title}${hint}${soon}</p>`;
+      return `<div class="choice-block${locked ? " soon" : ""}" data-block="${block.group}"${locked ? ' aria-disabled="true"' : ""}>${head}<div class="tiles${many ? " tiles-compact" : ""}">${choiceButtons(block.list, current[block.group], block.group)}</div></div>`;
     })
     .join("");
 }
 
 /** Solo los cultivos o especies del sector elegido. Con «Todos», agrupados por sector. */
 function cropTilesHtml(current) {
-  const list = cropsForSector(current.sector).map(({ id, label, sector }) => ({ id, label, sector }));
+  const enabled = cropsForSector(current.sector).map(({ id, label, sector }) => ({ id, label, sector }));
+  const showPesca = !PESCA_ENABLED && current.sector === "todos";
+  const pescaCrops = showPesca
+    ? CROP_RULES.filter((rule) => rule.sector === "pesca").map(({ id, label, sector }) => ({ id, label, sector }))
+    : [];
+  const list = [...enabled, ...pescaCrops.filter((item) => !enabled.some((row) => row.id === item.id))];
   if (current.sector !== "todos") return `<div class="tiles tiles-compact">${choiceButtons(list, current.crops, "crops")}</div>`;
   return ["agricultura", "ganaderia", "pesca"]
-    .map((sector) => `<div class="crop-group" data-sector="${sector}">${sectorHead(sector)}<div class="tiles tiles-compact">${choiceButtons(list.filter((item) => item.sector === sector), current.crops, "crops")}</div></div>`)
+    .map((sector) => {
+      const locked = !PESCA_ENABLED && sector === "pesca";
+      const soon = locked ? ` <span class="soon-tag">Próximamente</span>` : "";
+      return `<div class="crop-group${locked ? " soon" : ""}" data-sector="${sector}"${locked ? ' aria-disabled="true"' : ""}>${sectorHead(sector)}${soon}<div class="tiles tiles-compact">${choiceButtons(list.filter((item) => item.sector === sector), current.crops, "crops")}</div></div>`;
+    })
     .join("");
 }
 
 function choiceButtons(list, selected, group, options = {}) {
   return list
     .map((item) => {
-      const on = Array.isArray(selected) ? selected.includes(item.id) : selected === item.id;
+      const locked = pescaLocked(group, item);
+      const on = !locked && (Array.isArray(selected) ? selected.includes(item.id) : selected === item.id);
       const mark = !on ? "" : options.numbered
         ? `<span class="tile-badge num" aria-hidden="true">${selected.indexOf(item.id) + 1}</span>`
         : `<span class="tile-badge" aria-hidden="true">✓</span>`;
       const short = SHORT[item.id] || item.label;
-      const aria = options.numbered && on ? `${item.label}, prioridad ${selected.indexOf(item.id) + 1}` : item.label;
-      return `<button type="button" class="tile ${on ? "on" : ""}" data-group="${group}" data-id="${item.id}" aria-pressed="${on ? "true" : "false"}" aria-label="${escapeHtml(aria)}"><span class="tile-icon" aria-hidden="true">${EMOJI[item.id] || "•"}</span><span class="tile-label">${escapeHtml(short)}</span>${mark}</button>`;
+      const aria = locked ? `${item.label}, Próximamente` : options.numbered && on ? `${item.label}, prioridad ${selected.indexOf(item.id) + 1}` : item.label;
+      const soon = locked ? `<span class="soon-tag">Próximamente</span>` : "";
+      return `<button type="button" class="tile ${on ? "on" : ""}${locked ? " soon" : ""}" data-group="${group}" data-id="${item.id}" aria-pressed="${on ? "true" : "false"}"${locked ? ' disabled aria-disabled="true"' : ""} aria-label="${escapeHtml(aria)}"><span class="tile-icon" aria-hidden="true">${EMOJI[item.id] || "•"}</span><span class="tile-label">${escapeHtml(short)}</span>${soon}${mark}</button>`;
     })
     .join("");
 }
@@ -535,6 +559,7 @@ function renderChoices() {
 
 function togglePref(group, id) {
   const next = { ...prefs, water: [...prefs.water], crops: [...prefs.crops], farm: [...prefs.farm], fishing: [...prefs.fishing], info: [...prefs.info], infoOrder: [...prefs.infoOrder] };
+  if (!PESCA_ENABLED && (id === "pesca" || group === "fishing" || (group === "crops" && CROP_RULES.some((rule) => rule.id === id && rule.sector === "pesca")))) return;
   if (group === "sector") {
     // v5.8: varios sectores a la vez. Internamente, uno solo = ese sector; ninguno o varios = «todos» (para cultivos).
     const now = currentSectors();
@@ -876,12 +901,12 @@ function currentSectors() {
   if (chosenSectors) return chosenSectors;
   try {
     const saved = JSON.parse(localStorage.getItem(SECTOR_CHIPS_KEY) || "null");
-    if (Array.isArray(saved)) return (chosenSectors = saved.filter((id) => CHIP_SECTORS.some((sector) => sector.id === id)));
+    if (Array.isArray(saved)) return (chosenSectors = saved.filter((id) => CHIP_SECTORS.some((sector) => sector.id === id) && (PESCA_ENABLED || id !== "pesca")));
   } catch {}
   return CHIP_SECTORS.some((sector) => sector.id === prefs.sector) ? [prefs.sector] : [];
 }
 function saveChosenSectors(next) {
-  chosenSectors = next;
+  chosenSectors = (next || []).filter((id) => PESCA_ENABLED || id !== "pesca");
   try { localStorage.setItem(SECTOR_CHIPS_KEY, JSON.stringify(next)); } catch { /* queda en esta visita */ }
   touchView();
 }
@@ -1003,6 +1028,16 @@ function plazoText(aid) {
   return parts.length ? parts.join(". ") : "La convocatoria no indica el plazo";
 }
 
+function isAidNotice(item) {
+  return item?.notice === "beneficiarios" || item?.notice === "resolucion";
+}
+
+function noticeLabel(item) {
+  if (item?.notice === "beneficiarios") return "Lista de beneficiarios";
+  if (item?.notice === "resolucion") return "Resolución";
+  return "";
+}
+
 const STATUS_LABEL = {
   abierta: "Abierta ahora",
   proxima: "Próxima apertura",
@@ -1049,6 +1084,7 @@ const AID_STATUS_CHIPS = [
 ];
 const AID_STATUS_KEY = "alerta_ayudas_estado_v1";
 function aidStatusOf(item, today = madridTodayKey()) {
+  if (isAidNotice(item)) return "aviso";
   const aid = item?.aid;
   const kind = deadlineInfo(aid, today).kind;
   if (aid?.status === "cerrada" || kind === "closed") return "cerrada";
@@ -1172,7 +1208,7 @@ function currentSectionItems() {
   if (active === "varios" && variosPane === "alertas") return alertOnly(sortedItems(baseItems()));
   if (active === "inicio") {
     return sortedItems(baseItems()).filter((item) => {
-      if (item.aid?.status !== "sin_plazo") return false;
+      if (isAidNotice(item) || item.aid?.status !== "sin_plazo") return false;
       if (item.kind === "linea") return /2026|2027/.test(`${item.title} ${item.summary}`);
       return (item.infoTypes || []).includes("ayudas");
     }).slice(0, 8);
@@ -1403,7 +1439,8 @@ function aidCard(item, options = {}) {
       : item.water === "ambos"
         ? "«secano» y «regadío»"
         : "";
-  const sourceOpenNote = aid.status === "abierta" && aid.sourceOpen === false
+  const notice = noticeLabel(item);
+  const sourceOpenNote = !notice && aid.status === "abierta" && aid.sourceOpen === false
     ? `<p class="note">La BDNS no la marca como abierta. Las fechas salen de la ficha.</p>`
     : "";
   const tramite = item.tramiteUrl && item.tramiteUrl !== item.url
@@ -1419,6 +1456,19 @@ function aidCard(item, options = {}) {
   const fromText = (key) => (details.from?.[key] === "texto" ? " (leído del texto oficial)" : details.from?.[key] === "ficha" ? " (ficha oficial)" : "");
   const maxAmount = details.maxAmount || (details.maxAmountAmbiguous ? CHECK_OFFICIAL : "");
   const amountText = aid.amount || (aid.amountAmbiguous ? CHECK_OFFICIAL : "La convocatoria no indica el importe");
+  const appealLine = notice && aid.appeal ? `<p><span>Recurso:</span> ${escapeHtml(aid.appeal)}</p>` : "";
+  const moneyBlock = notice
+    ? (appealLine || aid.amount
+      ? `<section class="block money"><h4>Plazo e importe</h4>${appealLine}${aid.amount ? `<p><span>Importe:</span> ${escapeHtml(aid.amount)}</p>` : ""}</section>`
+      : "")
+    : `<section class="block money">
+        <h4>Plazo e importe</h4>
+        <p><span>Plazo:</span> ${escapeHtml(plazoText(aid))}</p>
+        ${info.kind === "relative" ? `<p class="note">La fecha exacta depende de la publicación: mira la fuente oficial.</p>` : ""}
+        <p><span>Importe:</span> ${escapeHtml(amountText)}</p>
+        ${sourceOpenNote}
+        ${calendarLink(item)}
+      </section>`;
   const fourBlocks = `
     <div class="blocks">
       <section class="block what">
@@ -1433,14 +1483,7 @@ function aidCard(item, options = {}) {
           ${field("Menciona:", waterLine)}
         </div>
       </section>
-      <section class="block money">
-        <h4>Plazo e importe</h4>
-        <p><span>Plazo:</span> ${escapeHtml(plazoText(aid))}</p>
-        ${info.kind === "relative" ? `<p class="note">La fecha exacta depende de la publicación: mira la fuente oficial.</p>` : ""}
-        <p><span>Importe:</span> ${escapeHtml(amountText)}</p>
-        ${sourceOpenNote}
-        ${calendarLink(item)}
-      </section>
+      ${moneyBlock}
       <section class="block source">
         <h4>Fuente oficial</h4>
         <p>${sourceLink}</p>
@@ -1451,8 +1494,9 @@ function aidCard(item, options = {}) {
     <article class="card status-${escapeHtml(aid.status || "sin_plazo")} ${read ? "read" : "fresh"} ${yours ? "yours" : "quiet"} ${options.compact ? "compact" : ""}" data-id="${escapeHtml(item.id)}">
       <div class="card-top">
         <div class="pills">
-          ${showAid || aid.closesAt ? deadlinePill(aid) : ""}
-          ${status && aid.status === "abierta" && showAid ? `<span class="badge status-${escapeHtml(aid.status)}">${escapeHtml(status)}</span>` : ""}
+          ${notice ? `<span class="badge notice">${escapeHtml(notice)}</span>` : ""}
+          ${notice ? "" : (showAid || aid.closesAt ? deadlinePill(aid) : "")}
+          ${!notice && status && aid.status === "abierta" && showAid ? `<span class="badge status-${escapeHtml(aid.status)}">${escapeHtml(status)}</span>` : ""}
           ${readBadge(read)}
           ${typeRow(item)}
         </div>
@@ -1492,7 +1536,7 @@ function digestData() {
   if (!saved) {
     return { digests, current: { date: today, items: [], pending: true }, aids: [], aidIds: new Set(), sorted: [], groups: [], visible: [] };
   }
-  const shown = (item) => hasSourceUrl(item) && inPlace(item) && !isClearedItem(item) && !isFavorite(item) && inSector(item) && shownByStatus(item);
+  const shown = (item) => hasSourceUrl(item) && inPlace(item) && !isClearedItem(item) && !isFavorite(item) && !isPescaItem(item) && inSector(item) && shownByStatus(item);
   const aids = (saved.items || []).filter(hasSourceUrl);
   const aidIds = new Set(aids.map((item) => item.id));
   const others = unseen(state.items || [], "alerta_ocultas")
@@ -1757,7 +1801,7 @@ function ensureNuevaPac() {
 }
 
 function visibleNuevaPacNews() {
-  return (nuevaPacData?.news || []).filter((item) => item && !isFavorite(item) && !isClearedItem(item));
+  return (nuevaPacData?.news || []).filter((item) => item && !isFavorite(item) && !isClearedItem(item) && !isPescaItem(item));
 }
 
 function renderNuevaPac() {
@@ -1889,6 +1933,7 @@ function baseItems(options = {}) {
     if (!inPlace(item)) return false;
     // v6.5: lo borrado sale de todas las pestañas. v6.6: una favorita solo se ve en Favoritas.
     if (isClearedItem(item) || isFavorite(item)) return false;
+    if (isPescaItem(item)) return false;
     if (!inSector(item)) return false;
     if (!options.allStatus && !shownByStatus(item, today)) return false;
     if (onlyNewEl?.checked && isReadItem(item)) return false;
@@ -1901,8 +1946,10 @@ function baseItems(options = {}) {
 
 function filterRow() {
   const sectors = CHIP_SECTORS.map((sector) => {
-    const on = currentSectors().includes(sector.id);
-    return `<button type="button" class="chip ${on ? "on" : ""}" data-sector-chip="${escapeHtml(sector.id)}" aria-pressed="${on ? "true" : "false"}">${on ? "✓ " : ""}${GLYPH[sector.id] || ""}${escapeHtml(sector.label)}</button>`;
+    const locked = !PESCA_ENABLED && sector.id === "pesca";
+    const on = !locked && currentSectors().includes(sector.id);
+    const soon = locked ? `<span class="soon-tag">Próximamente</span>` : "";
+    return `<button type="button" class="chip ${on ? "on" : ""}${locked ? " soon" : ""}" data-sector-chip="${escapeHtml(sector.id)}" aria-pressed="${on ? "true" : "false"}"${locked ? ' disabled aria-disabled="true"' : ""}>${on ? "✓ " : ""}${GLYPH[sector.id] || ""}${escapeHtml(sector.label)}${soon}</button>`;
   }).join("");
   return `
     <div class="filter-row" role="group" aria-label="Sectores (puedes elegir varios; ninguno = todos)">
@@ -2135,9 +2182,13 @@ function glanceCards(lists) {
 
 
 /** v6.3: Favoritas en Inicio (arriba, tras el bloque del campo). En cabecera/barra queda entre Resumen y Herramientas. */
+function keptFavorite(fav) {
+  return fav && fav.title && /^https?:/i.test(String(fav.url || "")) && !isPescaItem(fav);
+}
+
 function homeFavorites() {
   const entries = Object.values(favorites)
-    .filter((fav) => fav && fav.title && /^https?:/i.test(String(fav.url || "")))
+    .filter(keptFavorite)
     .sort((a, b) => String(a.aid?.closesAt || "9999").localeCompare(String(b.aid?.closesAt || "9999")));
   const n = entries.length;
   const list = entries.slice(0, 4).map((fav) => {
@@ -2157,7 +2208,7 @@ function renderBoard() {
   // v5.9: los cuadros Abiertas / Cierran pronto / Líneas PAC salen solo dentro de Ayudas, no en Inicio.
   const loose = items
     .filter((item) => {
-      if (item.aid?.status !== "sin_plazo") return false;
+      if (isAidNotice(item) || item.aid?.status !== "sin_plazo") return false;
       if (item.kind === "linea") return /2026|2027/.test(`${item.title} ${item.summary}`);
       return (item.infoTypes || []).includes("ayudas");
     })
@@ -2220,8 +2271,10 @@ function ayudasView(today = madridTodayKey()) {
   const group = currentAidGroup();
   const chip = currentAidStatus();
   const pool = aidPool(group, today);
-  const counts = Object.fromEntries(AID_STATUS_CHIPS.map((entry) => [entry.id, pool.filter((item) => matchesAidStatus(item, entry.id, today)).length]));
-  return { group, chip, pool, counts, items: pool.filter((item) => matchesAidStatus(item, chip, today)) };
+  const calls = pool.filter((item) => !isAidNotice(item));
+  const notices = pool.filter((item) => isAidNotice(item));
+  const counts = Object.fromEntries(AID_STATUS_CHIPS.map((entry) => [entry.id, calls.filter((item) => matchesAidStatus(item, entry.id, today)).length]));
+  return { group, chip, pool, counts, items: [...calls.filter((item) => matchesAidStatus(item, chip, today)), ...notices] };
 }
 
 function renderAyudas() {
@@ -2297,7 +2350,7 @@ function normaGroups(list) {
     .filter((group) => group.items.length);
 }
 function vigentesFiltered(q = qEl?.value.trim().toLowerCase() || "") {
-  return (normativaData?.items || []).filter((norma) => inSector(norma) && normaInZone(norma) && (!q || norma.title.toLowerCase().includes(q)));
+  return (normativaData?.items || []).filter((norma) => !isPescaItem(norma) && inSector(norma) && normaInZone(norma) && (!q || norma.title.toLowerCase().includes(q)));
 }
 /** Recuento de Normativa (chip e Inicio): lo publicado últimamente + las normas en vigor, con los mismos filtros. */
 function normativaCount(items) {
@@ -2450,7 +2503,7 @@ function renderFavorites() {
   // v6.5: «Borrar marcadas» en otra pestaña no la quita de aquí ni borra el favorito.
   // v6.6: «Borrar» en esta ficha sí la quita de Favoritas y del resto. Si ya no está en la lista de hoy, se enseña la copia.
   const entries = Object.values(favorites)
-    .filter((fav) => fav && fav.title && /^https?:/i.test(String(fav.url || "")))
+    .filter(keptFavorite)
     .sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")));
   const catalog = [
     ...(nuevaPacData?.news || []),
@@ -2554,6 +2607,9 @@ function priceSectorOn(id) {
 
 /** Pesca: no hay precio oficial semanal legible. Mensaje honesto y enlaces oficiales; nunca un precio inventado. */
 function pescaPrices() {
+  if (!PESCA_ENABLED) {
+    return `<section class="price-group pesca-prices soon" aria-disabled="true"><h3>Pesca <span class="soon-tag">Próximamente</span></h3></section>`;
+  }
   const info = pricesData?.pesca || {};
   const links = (info.enlaces || []).filter((link) => /^https?:/i.test(String(link.url || "")));
   return `
@@ -2569,7 +2625,8 @@ function renderField() {
   priceSource = effectivePriceSource();
   const onlyPesca = currentSectors().length && currentSectors().every((id) => id === "pesca");
   const body = onlyPesca ? "" : priceSource === "lonja" ? renderLonja() : priceSource === "lonja-leon" ? renderLeonPrices() : renderMapaPrices();
-  return `<div class="price-bar">${priceSourcePicker()}${filterRow()}</div>` + (onlyPesca ? "" : priceLevelNote()) + body + (priceSectorOn("pesca") ? pescaPrices() : "");
+  const pescaBlock = !PESCA_ENABLED || priceSectorOn("pesca") ? pescaPrices() : "";
+  return `<div class="price-bar">${priceSourcePicker()}${filterRow()}</div>` + (onlyPesca ? "" : priceLevelNote()) + body + pescaBlock;
 }
 
 /** v5.9: Lonja de León. Solo productos con precio; la variación es actual − anterior, tal como vienen en la tabla. */
@@ -2881,8 +2938,8 @@ function renderTabs() {
         ? items.length
         : id === "archivadas"
           ? (state.archive || []).length
-          : id === "favoritas"
-            ? Object.values(favorites).filter((fav) => fav && fav.title && /^https?:/i.test(String(fav.url || ""))).length // v5.9: todas, también cerradas
+            : id === "favoritas"
+              ? Object.values(favorites).filter(keptFavorite).length // v5.9: todas, también cerradas; v7.5.7 sin pesca
             : id === "varios"
               ? variosCount(items) // v6.4: Normativa (recientes + en vigor) + Alertas, mismos filtros
             : id === "ayudas"
@@ -3562,6 +3619,7 @@ appEl.addEventListener("click", (event) => {
   const sectorChip = event.target.closest("[data-sector-chip]");
   if (sectorChip) {
     const id = sectorChip.dataset.sectorChip;
+    if (!PESCA_ENABLED && id === "pesca") return;
     const now = currentSectors();
     saveChosenSectors(now.includes(id) ? now.filter((entry) => entry !== id) : [...now, id]);
     render();
@@ -4013,7 +4071,7 @@ function localView() {
 function applyView(view) {
   if (!view || typeof view !== "object") return;
   if (Array.isArray(view.sectors)) {
-    chosenSectors = view.sectors.filter((id) => CHIP_SECTORS.some((sector) => sector.id === id));
+    chosenSectors = view.sectors.filter((id) => CHIP_SECTORS.some((sector) => sector.id === id) && (PESCA_ENABLED || id !== "pesca"));
     try { localStorage.setItem(SECTOR_CHIPS_KEY, JSON.stringify(chosenSectors)); } catch { /* sigue en memoria */ }
   }
   if (view.aidGroup === "pac" || view.aidGroup === "otras") {

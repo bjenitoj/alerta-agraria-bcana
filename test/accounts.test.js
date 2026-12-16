@@ -59,10 +59,11 @@ test("la contraseña se guarda como hash scrypt y las preferencias vuelven con l
   assert.throws(() => accounts.register({ email: "ana@campo.test", password: "semilla-segura" }), /ya tiene cuenta/);
   assert.throws(() => accounts.authenticate({ email: "ana@campo.test", password: "mal-mal-mal" }), /incorrectos/);
   const session = accounts.authenticate({ email: "ana@campo.test", password: "semilla-segura" });
-  const saved = accounts.savePreferences(session.user.id, { sector: "pesca", zone: "nacional", crops: ["acuicultura"] });
-  assert.equal(saved.prefs.sector, "pesca");
-  // v5.3: «Acuicultura» pasa de los cultivos a la actividad de pesca; se conserva al migrar.
-  assert.equal(saved.prefs.fishing.includes("acuicultura"), true);
+  const saved = accounts.savePreferences(session.user.id, { sector: "pesca", zone: "nacional", crops: ["cereal", "acuicultura"] });
+  assert.equal(saved.prefs.sector, "agricultura");
+  assert.equal(saved.prefs.zone, "nacional");
+  assert.deepEqual(saved.prefs.crops, ["cereal"]);
+  assert.deepEqual(saved.prefs.fishing, []);
   assert.match(accounts.cookie(session.token, true), /HttpOnly/);
   assert.match(accounts.cookie(session.token, true), /alerta_cuenta=/);
 });

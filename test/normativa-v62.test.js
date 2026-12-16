@@ -3,14 +3,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { normaSectors, addMaterias } from "../lib/normativa.js";
 import { CCAA, normalizePlace } from "../lib/places.js";
+import { isPescaItem } from "../lib/preferences.js";
 
 const appJs = readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
 const block = appJs.slice(appJs.indexOf("function normaCcaa"), appJs.indexOf("/** Recuento de Normativa"));
 const plainText = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const make = (sectors, place) => new Function("CCAA", "normalizePlace", "plainText", "prefs", "normativaData", "qEl", "inSector",
+const make = (sectors, place) => new Function("CCAA", "normalizePlace", "plainText", "prefs", "normativaData", "qEl", "inSector", "isPescaItem",
   `${block}; return { normaCcaa, normaInZone, normaType, normaGroups, vigentesFiltered };`)(
   CCAA, normalizePlace, plainText, { place }, { items: NORMAS }, null,
-  (item) => (item.sectors || []).some((id) => sectors.includes(id)));
+  (item) => (item.sectors || []).some((id) => sectors.includes(id)),
+  isPescaItem);
 
 const N = (id, title, extra = {}) => ({ id, title, departamento: "Ministerio de Agricultura, Pesca y Alimentación", publishedAt: extra.publishedAt || "2024-01-01", sectors: normaSectors(title, extra.materias), ...extra });
 const NORMAS = [
