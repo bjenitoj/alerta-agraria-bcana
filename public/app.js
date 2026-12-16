@@ -1003,6 +1003,16 @@ function plazoText(aid) {
   return parts.length ? parts.join(". ") : "La convocatoria no indica el plazo";
 }
 
+function isAidNotice(item) {
+  return item?.notice === "beneficiarios" || item?.notice === "resolucion";
+}
+
+function noticeLabel(item) {
+  if (item?.notice === "beneficiarios") return "Lista de beneficiarios";
+  if (item?.notice === "resolucion") return "Resolución";
+  return "";
+}
+
 const STATUS_LABEL = {
   abierta: "Abierta ahora",
   proxima: "Próxima apertura",
@@ -1049,6 +1059,7 @@ const AID_STATUS_CHIPS = [
 ];
 const AID_STATUS_KEY = "alerta_ayudas_estado_v1";
 function aidStatusOf(item, today = madridTodayKey()) {
+  if (isAidNotice(item)) return "aviso";
   const aid = item?.aid;
   const kind = deadlineInfo(aid, today).kind;
   if (aid?.status === "cerrada" || kind === "closed") return "cerrada";
@@ -1172,7 +1183,7 @@ function currentSectionItems() {
   if (active === "varios" && variosPane === "alertas") return alertOnly(sortedItems(baseItems()));
   if (active === "inicio") {
     return sortedItems(baseItems()).filter((item) => {
-      if (item.aid?.status !== "sin_plazo") return false;
+      if (isAidNotice(item) || item.aid?.status !== "sin_plazo") return false;
       if (item.kind === "linea") return /2026|2027/.test(`${item.title} ${item.summary}`);
       return (item.infoTypes || []).includes("ayudas");
     }).slice(0, 8);
@@ -1403,7 +1414,8 @@ function aidCard(item, options = {}) {
       : item.water === "ambos"
         ? "«secano» y «regadío»"
         : "";
-  const sourceOpenNote = aid.status === "abierta" && aid.sourceOpen === false
+  const notice = noticeLabel(item);
+  const sourceOpenNote = !notice && aid.status === "abierta" && aid.sourceOpen === false
     ? `<p class="note">La BDNS no la marca como abierta. Las fechas salen de la ficha.</p>`
     : "";
   const tramite = item.tramiteUrl && item.tramiteUrl !== item.url
@@ -1419,6 +1431,19 @@ function aidCard(item, options = {}) {
   const fromText = (key) => (details.from?.[key] === "texto" ? " (leído del texto oficial)" : details.from?.[key] === "ficha" ? " (ficha oficial)" : "");
   const maxAmount = details.maxAmount || (details.maxAmountAmbiguous ? CHECK_OFFICIAL : "");
   const amountText = aid.amount || (aid.amountAmbiguous ? CHECK_OFFICIAL : "La convocatoria no indica el importe");
+  const appealLine = notice && aid.appeal ? `<p><span>Recurso:</span> ${escapeHtml(aid.appeal)}</p>` : "";
+  const moneyBlock = notice
+    ? (appealLine || aid.amount
+      ? `<section class="block money"><h4>Plazo e importe</h4>${appealLine}${aid.amount ? `<p><span>Importe:</span> ${escapeHtml(aid.amount)}</p>` : ""}</section>`
+      : "")
+    : `<section class="block money">
+        <h4>Plazo e importe</h4>
+        <p><span>Plazo:</span> ${escapeHtml(plazoText(aid))}</p>
+        ${info.kind === "relative" ? `<p class="note">La fecha exacta depende de la publicación: mira la fuente oficial.</p>` : ""}
+        <p><span>Importe:</span> ${escapeHtml(amountText)}</p>
+        ${sourceOpenNote}
+        ${calendarLink(item)}
+      </section>`;
   const fourBlocks = `
     <div class="blocks">
       <section class="block what">
@@ -1433,14 +1458,7 @@ function aidCard(item, options = {}) {
           ${field("Menciona:", waterLine)}
         </div>
       </section>
-      <section class="block money">
-        <h4>Plazo e importe</h4>
-        <p><span>Plazo:</span> ${escapeHtml(plazoText(aid))}</p>
-        ${info.kind === "relative" ? `<p class="note">La fecha exacta depende de la publicación: mira la fuente oficial.</p>` : ""}
-        <p><span>Importe:</span> ${escapeHtml(amountText)}</p>
-        ${sourceOpenNote}
-        ${calendarLink(item)}
-      </section>
+      ${moneyBlock}
       <section class="block source">
         <h4>Fuente oficial</h4>
         <p>${sourceLink}</p>
@@ -1451,8 +1469,9 @@ function aidCard(item, options = {}) {
     <article class="card status-${escapeHtml(aid.status || "sin_plazo")} ${read ? "read" : "fresh"} ${yours ? "yours" : "quiet"} ${options.compact ? "compact" : ""}" data-id="${escapeHtml(item.id)}">
       <div class="card-top">
         <div class="pills">
-          ${showAid || aid.closesAt ? deadlinePill(aid) : ""}
-          ${status && aid.status === "abierta" && showAid ? `<span class="badge status-${escapeHtml(aid.status)}">${escapeHtml(status)}</span>` : ""}
+          ${notice ? `<span class="badge notice">${escapeHtml(notice)}</span>` : ""}
+          ${notice ? "" : (showAid || aid.closesAt ? deadlinePill(aid) : "")}
+          ${!notice && status && aid.status === "abierta" && showAid ? `<span class="badge status-${escapeHtml(aid.status)}">${escapeHtml(status)}</span>` : ""}
           ${readBadge(read)}
           ${typeRow(item)}
         </div>
@@ -2157,7 +2176,7 @@ function renderBoard() {
   // v5.9: los cuadros Abiertas / Cierran pronto / Líneas PAC salen solo dentro de Ayudas, no en Inicio.
   const loose = items
     .filter((item) => {
-      if (item.aid?.status !== "sin_plazo") return false;
+      if (isAidNotice(item) || item.aid?.status !== "sin_plazo") return false;
       if (item.kind === "linea") return /2026|2027/.test(`${item.title} ${item.summary}`);
       return (item.infoTypes || []).includes("ayudas");
     })
@@ -2220,8 +2239,10 @@ function ayudasView(today = madridTodayKey()) {
   const group = currentAidGroup();
   const chip = currentAidStatus();
   const pool = aidPool(group, today);
-  const counts = Object.fromEntries(AID_STATUS_CHIPS.map((entry) => [entry.id, pool.filter((item) => matchesAidStatus(item, entry.id, today)).length]));
-  return { group, chip, pool, counts, items: pool.filter((item) => matchesAidStatus(item, chip, today)) };
+  const calls = pool.filter((item) => !isAidNotice(item));
+  const notices = pool.filter((item) => isAidNotice(item));
+  const counts = Object.fromEntries(AID_STATUS_CHIPS.map((entry) => [entry.id, calls.filter((item) => matchesAidStatus(item, entry.id, today)).length]));
+  return { group, chip, pool, counts, items: [...calls.filter((item) => matchesAidStatus(item, chip, today)), ...notices] };
 }
 
 function renderAyudas() {

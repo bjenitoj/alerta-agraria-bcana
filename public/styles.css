@@ -388,7 +388,7 @@ button, .choice, .tab {
 .badge.status-proxima { background: #1d4e89; color: #fff; }
 .badge.status-cierra_pronto { background: #9a3412; color: #fff; }
 .badge.status-sin_plazo, .badge.status-cerrada { background: #4d463c; color: #fff; }
-.badge.new { background: var(--wheat); color: #3d2a04; }
+.badge.new, .badge.notice { background: var(--wheat); color: #3d2a04; }
 .days {
   margin: 0;
   min-width: 74px;
