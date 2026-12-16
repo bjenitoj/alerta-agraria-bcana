@@ -97,7 +97,7 @@ test("v7.5.7 la ficha muestra la etiqueta y no cuenta la lista como abierta", ()
   assert.match(app, /calls\.filter\(\(item\) => matchesAidStatus/);
   assert.match(app, /badge notice/);
   const html = fs.readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /app\.js\?v=89/);
+  assert.match(html, /app\.js\?v=90/);
 });
 
 test("v7.5.7 el HTML del BOCyL se deduce del PDF", () => {

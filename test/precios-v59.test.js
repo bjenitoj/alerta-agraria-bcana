@@ -35,12 +35,13 @@ test("v5.9 Precios: ganadería sale del mismo Excel oficial del MAPA, con sector
   assert.ok(!out.items.some((i) => i.id === "pollo"));
 });
 
-test("v5.9 Precios: chips de sector junto a Fuente; pesca solo con mensaje honesto y enlaces oficiales", () => {
+test("v5.9 Precios: chips de sector junto a Fuente; pesca difuminada y sin precios", () => {
   const field = between("function renderField", "\n}\n");
   assert.match(field, /<div class="price-bar">\$\{priceSourcePicker\(\)\}\$\{filterRow\(\)\}<\/div>/);
   const pesca = between("function pescaPrices", "\n}\n");
   assert.doesNotMatch(pesca, /euro\(|value/);
-  assert.match(pesca, /no enseñamos ninguno/);
+  assert.match(pesca, /Próximamente/);
+  assert.match(pesca, /aria-disabled="true"/);
   assert.ok(PRICE_CONFIG.pesca.enlaces.every((l) => /^https:\/\/www\.mapa\.gob\.es\//.test(l.url)));
   assert.match(between("function renderMapaPrices", "\n}\n"), /priceSectorOn\(priceSectorOf\(item, "mapa"\)\)/);
   assert.match(between("function renderLonja", "\n}\n"), /priceSectorOn\(priceSectorOf\(item, "lonja"\)\)/);
@@ -56,7 +57,7 @@ test("v5.9 Inicio: sin cuadros Abiertas/Cierran pronto/Líneas PAC y sección «
 
 test("v5.9 Normativa: botón «Borrar leídas» como en las demás pantallas", () => {
   assert.match(between("function renderNormativa", "\n}\n"), /filterRow\(\) \+ readTools\(\)/);
-  assert.match(indexHtml, /v=89/);
+  assert.match(indexHtml, /v=90/);
 });
 
 test("v5.9 Alertas: solo lo que no sale en otra sección (RD 849/2026 fuera)", () => {

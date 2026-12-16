@@ -76,6 +76,6 @@ test("v7.5.4 el oscuro Verde nítido supera 4.5:1 y la marcada se distingue", ()
   assert.doesNotMatch(css, /theme-var-|variante-b|variante-c/);
   assert.doesNotMatch(appJs, /previewVariant|theme-var-/);
   assert.doesNotMatch(html, /URLSearchParams\(location\.search\)\.get\("tema"\)/);
-  assert.match(html, /app\.js\?v=89/);
+  assert.match(html, /app\.js\?v=90/);
   assert.match(css, /:root:root:root \{ color-scheme: light/);
 });

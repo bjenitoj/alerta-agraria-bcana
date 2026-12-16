@@ -537,6 +537,11 @@ body.public-page footer { padding-bottom: 32px; }
   background: var(--card); color: var(--ink); border: 2px solid var(--line); font-weight: 800; font-size: 16px;
 }
 .chip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chip.soon, .tile.soon, .pesca-prices.soon {
+  opacity: 0.45;
+}
+.chip.soon, .tile.soon { pointer-events: none; }
+.soon-tag { font-size: 12px; font-weight: 800; }
 .chip.on { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
 .chip.open-toggle.on { background: var(--open); border-color: var(--open); color: #fff; }
 .chip.ghost-chip { border-style: dashed; }
@@ -670,6 +675,7 @@ body.public-page footer { padding-bottom: 32px; }
 @media (max-width: 640px) {
   .columns { grid-template-columns: 1fr; }
   .filter-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .filter-row:has(.chip.soon) { flex-wrap: wrap; overflow-x: visible; }
   .chip { flex: none; }
 }
 
