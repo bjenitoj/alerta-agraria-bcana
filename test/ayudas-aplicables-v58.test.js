@@ -5,15 +5,11 @@ import { isNotApplicableAid } from "../lib/classify.js";
 
 const fuera = [
   "CONVENIO DE COLABORACIÓN ENTRE LA SOCIEDAD MUNICIPAL DE TURISMO, COMERCIO Y PROMOCIÓN ECONÓMICA DE SALAMANCA, S.A.U., Y LA EXCMA. DIPUTACIÓN PROVINCIAL DE SALAMANCA PARA LA COLABORACIÓN EN LA PROMOCIÓN DE LA FERIA DEL SECTOR AGROPECUARIO",
-  "ANUNCIO de la Dirección General de Política Agraria Comunitaria, por el que se da publicidad a la relación de beneficiarios incluidos en la Resolución de 5 de octubre de 2026, por la que se acuerda la concesión de los pagos directos",
-  "ANUNCIO de la Dirección General de la Industria y la Cadena Agroalimentarias, por el que se da publicidad a la relación de beneficiarios con Resolución de la Dirección General",
   "Real Decreto 922/2026, de 28 de octubre, por el que se establecen las normas reguladoras de la concesión directa de anticipos reembolsables en la forma de préstamos a la empresa Navantia, SA, SME",
   "ORDEN AGR/1095/2026, de 20 de octubre, por la que se conceden los premios a la excelencia del alumnado",
   "El Gobierno distribuye entre las comunidades autónomas fondos agrarios por 69,2 millones de euros",
-  "Publicada una nueva relación provisional de las ayudas extraordinarias para compensar la pérdida de renta de las explotaciones agrarias",
   "ANUNCIO del Servicio Territorial de Agricultura de Ávila, relativo a la convocatoria de asamblea única para la elección de los miembros",
-  "Corrección de errores de la Orden por la que se conceden las subvenciones a las cooperativas",
-  "Resolución de concesión de las ayudas a la apicultura 2026",
+  "CORRECCIÓN de errores de la Orden AGR/1349/2026, de 3 de diciembre, por la que se dispone la concesión directa de subvenciones a titulares de explotaciones agrícolas de cultivo de cereal",
 ];
 const dentro = [
   "EXTRACTO de la Orden de 30 de junio de 2025, por la que se convocan ayudas a la modernización de explotaciones agrarias",
@@ -24,7 +20,7 @@ const dentro = [
   "Ayudas de incorporación",
 ];
 
-test("v5.8 Ayudas: fuera convenios, listas de beneficiarios, concesiones ya dadas o nominativas", () => {
+test("v5.8 Ayudas: fuera convenios, concesiones a una entidad, premios y asambleas", () => {
   for (const title of fuera) assert.equal(isNotApplicableAid(title), true, title);
 });
 

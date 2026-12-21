@@ -1,5 +1,14 @@
 # Cambios
 
+## v7.5.7 · 16/12/2026 · Listas de beneficiarios y resoluciones en su sección
+
+- Una lista de beneficiarios o una resolución de concesión o de pago ya no se descarta. Va a la misma sección que su convocatoria: PAC y pagos, Ayudas, Jóvenes y modernización, regadío o seguros.
+- La ficha lleva la etiqueta «Lista de beneficiarios» o «Resolución». No cuenta como convocatoria abierta y no tiene plazo de solicitud. El plazo de recurso solo sale si la publicación lo escribe.
+- Entran en el Resumen del día.
+- Siguen fuera los convenios, las concesiones a una entidad con nombre, las asambleas y los premios.
+- Pesca se ve en los sectores, los filtros y el asistente, difuminada y con «Próximamente». No se puede pulsar. Si estaba guardada, se ignora y el resto de preferencias se queda. Su contenido no sale en Inicio, las secciones, el Resumen, los contadores ni Favoritas.
+- Caché `?v=90`.
+
 ## v7.5.6 · 09/12/2026 · La orden del cereal entra desde el BOCyL
 
 - El resumen del BOCyL se lee ya descodificado, así que las disposiciones del día vuelven a entrar. La orden AGR/1349/2026, de ayuda al cereal por el gasóleo, queda incluida.
