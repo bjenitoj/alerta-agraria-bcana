@@ -1,5 +1,12 @@
 # Cambios
 
+## v7.5.8 · 23/12/2026 · El Real Decreto-ley del gasóleo agrario entra desde el BOE
+
+- Un Real Decreto-ley de la sección I del BOE cuyo título no nombra el campo se mira en el XML oficial. Si un artículo trata de agricultura o ganadería, entra en Ayudas y en el Resumen del día.
+- El resumen de la ficha es el encabezado oficial de ese artículo. El Real Decreto-ley 49/2026 muestra la prórroga de la ayuda al gasóleo de los productores agrarios.
+- Un decreto que solo trata de pesca, o que no habla del campo, no entra. Si el BOE no responde, ese decreto se deja fuera.
+- Caché `?v=91`.
+
 ## v7.5.7 · 16/12/2026 · Listas de beneficiarios y resoluciones en su sección
 
 - Una lista de beneficiarios o una resolución de concesión o de pago ya no se descarta. Va a la misma sección que su convocatoria: PAC y pagos, Ayudas, Jóvenes y modernización, regadío o seguros.
