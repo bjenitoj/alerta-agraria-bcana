@@ -1,5 +1,13 @@
 # Cambios
 
+## v7.5.9 · 30/12/2026 · Las listas del BOCyL que empiezan igual ya no se pierden
+
+- Dos anuncios con distinto código del BOCyL, del BOE o de la BDNS se quedan los dos, aunque el título empiece igual. El 28/12/2026 salen las ocho listas de beneficiarios de la Dirección General de Política Agraria Comunitaria.
+- El PDF y el HTML de la misma disposición, y el mismo extracto en el BOCyL y en la BDNS, siguen siendo una sola ficha. Si no hay identificador, se compara el título entero.
+- La ficha puede acortar el título, pero la sección se decide con el texto oficial entero. Las listas del FEADER del 28/12 quedan en Ayudas PAC.
+- Esas listas entran en el Resumen del día.
+- Caché `?v=92`.
+
 ## v7.5.8 · 23/12/2026 · El Real Decreto-ley del gasóleo agrario entra desde el BOE
 
 - Un Real Decreto-ley de la sección I del BOE cuyo título no nombra el campo se mira en el XML oficial. Si un artículo trata de agricultura o ganadería, entra en Ayudas y en el Resumen del día.

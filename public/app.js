@@ -198,6 +198,42 @@ function titleKey(title) {
     .slice(0, 160);
 }
 
+function fullTitleKey(title) {
+  return String(title || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function officialPair(item) {
+  const blob = `${item?.url || ""} ${item?.title || ""}`;
+  const bocyl = blob.match(/\bBOCYL-D-\d{8}-\d+-\d+\b/i);
+  const boe = blob.match(/\bBOE-A-\d{4}-\d+\b/i);
+  const bdns = item?.bdnsCode || (String(item?.url || "").match(/infosubvenciones\.es\/bdnstrans\/GE\/es\/convocatoria\/(\d+)/i) || [])[1] || "";
+  return {
+    bocyl: bocyl ? bocyl[0].toUpperCase() : "",
+    boe: boe ? boe[0].toUpperCase() : "",
+    bdns: bdns ? String(bdns) : "",
+  };
+}
+
+function samePublication(a, b) {
+  const urlA = canonicalUrl(a?.url);
+  const urlB = canonicalUrl(b?.url);
+  if (urlA && urlA === urlB) return true;
+  const idA = officialPair(a);
+  const idB = officialPair(b);
+  if (idA.bocyl && idB.bocyl) return idA.bocyl === idB.bocyl;
+  if (idA.boe && idB.boe) return idA.boe === idB.boe;
+  if (idA.bdns && idB.bdns) return idA.bdns === idB.bdns;
+  const titleA = fullTitleKey(a?.title);
+  const titleB = fullTitleKey(b?.title);
+  return titleA.length >= 40 && titleA === titleB;
+}
+
 function storyKeys(item) {
   const keys = [];
   if (item?.id) keys.push(item.id);
@@ -208,7 +244,9 @@ function storyKeys(item) {
     return keys;
   }
   if (url) keys.push(`u:${url}`);
-  if (title.length >= 40) keys.push(`t:${title}`);
+  const full = fullTitleKey(item?.title);
+  if (full.length >= 40) keys.push(`t:${full}`);
+  else if (title.length >= 40) keys.push(`t:${title}`);
   for (const key of documentKeys(item?.url, item?.title)) keys.push(key);
   return keys;
 }
@@ -292,20 +330,11 @@ function unseen(items, bucket, options = {}) {
   const admin = isAdmin();
   const hidden = admin ? readSet(bucket) : new Set();
   const gone = options.keepArchived || !admin ? new Set() : readSet("alerta_suprimidas");
-  const seenUrl = new Set();
-  const seenTitle = new Set();
   const out = [];
   for (const item of items || []) {
     const keys = storyKeys(item);
     if (keys.some((key) => hidden.has(key) || gone.has(key))) continue;
-    const url = canonicalUrl(item.url);
-    const title = titleKey(item.title);
-    if (item.kind !== "linea") {
-      if (url && seenUrl.has(url)) continue;
-      if (title.length >= 40 && seenTitle.has(title)) continue;
-    }
-    if (url) seenUrl.add(url);
-    if (title.length >= 40) seenTitle.add(title);
+    if (item.kind !== "linea" && out.some((prev) => prev.kind !== "linea" && samePublication(prev, item))) continue;
     out.push(item);
   }
   return out;
